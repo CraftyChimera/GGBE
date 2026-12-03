@@ -13,7 +13,7 @@ void GPU::raise_interrupts() {
 }
 
 
-void GPU::change_stat_state() {
+void GPU::update_stat_state() {
     byte stat_reg = ptr_to_bus->read(lcd_stat_address);
     stat_reg >>= 2;
     stat_reg <<= 2;
@@ -21,7 +21,7 @@ void GPU::change_stat_state() {
     ptr_to_bus->write(lcd_stat_address, stat_reg);
 }
 
-void GPU::change_stat_lyc() {
+void GPU::update_stat_lyc() {
     auto lyc = ptr_to_bus->read(lyc_address);
     auto ly = ptr_to_bus->read(ly_address);
 
@@ -176,11 +176,22 @@ void GPU::advance_scanline() {
     current_ppu_state = mapper.advance_scan_line();
 
     if (fetcher_y == 0) {
+	static Uint32 prev_frame = SDL_GetTicks();
+	Uint32 curr_frame = SDL_GetTicks();
+	Uint32 time_passed = curr_frame - prev_frame;
+
+	// We try to ensure a delay of 16ms between frames for a
+	// frame rate of about 60fps
+	Uint32 required_delay = time_passed > 16 ? 0 : 16 - time_passed;
+
         draw_screen();
-        SDL_Delay(10);
-    }
-    change_stat_state();
-    change_stat_lyc();
+	SDL_Delay(required_delay);
+
+	prev_frame = SDL_GetTicks();
+   }
+
+    update_stat_state();
+    update_stat_lyc();
     check_and_raise_stat_interrupts();
 }
 
@@ -196,7 +207,6 @@ void GPU::draw_screen() {
             formatted_pixels[current_index] = static_cast<char>( color & 0xFF );
         }
     }
-
 
     SDL_UpdateTexture(texture, nullptr, formatted_pixels, 160 * 3);
     SDL_RenderClear(renderer);

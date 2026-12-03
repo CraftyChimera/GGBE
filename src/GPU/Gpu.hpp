@@ -8,6 +8,7 @@
 #include "PixelMapper.hpp"
 #include "SDL.h"
 #include <fstream>
+#include <algorithm>
 
 class Bus;
 
@@ -49,9 +50,9 @@ private:
 
     void advance_scanline();
 
-    void change_stat_state();
+    void update_stat_state();
 
-    void change_stat_lyc();
+    void update_stat_lyc();
 
     void check_and_raise_stat_interrupts();
 
