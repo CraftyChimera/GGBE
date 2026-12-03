@@ -7,7 +7,7 @@
 void CPU::load_dispatch(int op_id, load::addr_modes addr_mode) {
     switch (addr_mode) {
 
-        case load::addr_modes::SP: //LD SP,HL
+        case load::addr_modes::SP: // LD SP,HL
         {
             DReg src_reg = DReg::hl;
             DReg dest_reg = DReg::sp;
@@ -18,7 +18,7 @@ void CPU::load_dispatch(int op_id, load::addr_modes addr_mode) {
             return;
         }
 
-        case load::addr_modes::REL_16: //LD HL,SP+i8
+        case load::addr_modes::REL_16: // LD HL,SP+i8
         {
             auto signed_offset = get_signed_offset(fetched.at(1));
 
@@ -40,27 +40,29 @@ void CPU::load_dispatch(int op_id, load::addr_modes addr_mode) {
             return;
         }
 
-        case load::addr_modes::IMM_16:  //LD r16,u16
+        case load::addr_modes::IMM_16: // LD r16,u16
         {
             int bitmask = fetched[0] >> 4;
             DReg reg_index = static_cast<DReg>(2 * bitmask);
             word lo = fetched.at(1), hi = fetched.at(2);
 
-            //Little Endian machine
+            // Little Endian machine
             word src_value = lo + (hi << 8);
             set(reg_index, src_value);
             return;
         }
 
-        case load::addr_modes::IMM: //LD r8,u8
+        case load::addr_modes::IMM: // LD r8,u8
         {
             auto src_value = fetched[1];
             auto row = fetched[0] >> 4;
 
             auto column = -1;
             auto reg_mask = fetched[0] & 0xF;
-            if (reg_mask == 0x6) column = 0;
-            if (reg_mask == 0xE) column = 1;
+            if (reg_mask == 0x6)
+                column = 0;
+            if (reg_mask == 0xE)
+                column = 1;
 
             byte reg_calc = 2 * row + column;
             Reg dest_reg = static_cast<Reg>(reg_calc);
@@ -69,7 +71,7 @@ void CPU::load_dispatch(int op_id, load::addr_modes addr_mode) {
             return;
         }
 
-        case load::addr_modes::REG : //Load r8,r8
+        case load::addr_modes::REG: // Load r8,r8
         {
             Reg src_reg = static_cast<Reg>(fetched[0] & 0x7);
             Reg dest_reg = static_cast<Reg>((fetched[0] >> 3) & 0x7);
@@ -79,7 +81,7 @@ void CPU::load_dispatch(int op_id, load::addr_modes addr_mode) {
             return;
         }
 
-        case load::addr_modes::MEM_HL: //Load r8,(HL)
+        case load::addr_modes::MEM_HL: // Load r8,(HL)
         {
             word src_address = get(DReg::hl);
             Reg dest_reg = static_cast<Reg>((fetched[0] >> 3) & 0x7);
@@ -89,7 +91,7 @@ void CPU::load_dispatch(int op_id, load::addr_modes addr_mode) {
             return;
         }
 
-        case load::addr_modes::MEM_r16: //Load A,(BC) and LOAD A,(DE)
+        case load::addr_modes::MEM_r16: // Load A,(BC) and LOAD A,(DE)
         {
             auto src_index = 2 * (fetched[0] >> 4);
             DReg src_reg = static_cast<DReg>(src_index);
@@ -101,21 +103,23 @@ void CPU::load_dispatch(int op_id, load::addr_modes addr_mode) {
             return;
         }
 
-        case load::addr_modes::MEM_DI: //LD A,[HL+/-]
+        case load::addr_modes::MEM_DI: // LD A,[HL+/-]
         {
             word address = get(DReg::hl);
             Reg dest_reg = Reg::a;
             byte src_value = read(address);
 
-            if (op_id == load::op::INCREMENT) address++;
-            if (op_id == load::op::DECREMENT) address--;
+            if (op_id == load::op::INCREMENT)
+                address++;
+            if (op_id == load::op::DECREMENT)
+                address--;
 
             set(DReg::hl, address);
             set(dest_reg, src_value);
             return;
         }
 
-        case load::addr_modes::MEM_IMM: //LOAD A,[u16]
+        case load::addr_modes::MEM_IMM: // LOAD A,[u16]
         {
             byte lo = fetched.at(1), hi = fetched.at(2);
             word address = lo + (hi << 8);
@@ -126,7 +130,7 @@ void CPU::load_dispatch(int op_id, load::addr_modes addr_mode) {
             return;
         }
 
-        case load::addr_modes::HIGH: //LDH A,[C] LDH A,[u8]
+        case load::addr_modes::HIGH: // LDH A,[C] LDH A,[u8]
         {
             word address = 0xFF00;
             Reg dest_reg = Reg::a;
@@ -146,5 +150,4 @@ void CPU::load_dispatch(int op_id, load::addr_modes addr_mode) {
             return;
         }
     }
-
 }

@@ -28,7 +28,7 @@ struct SpriteData {
 
 class PixelMapper {
 
-public:
+  public:
     explicit PixelMapper(Bus *mmu);
 
     std::array<hex_codes, screen_width> current_scanline;
@@ -48,7 +48,7 @@ public:
 
     void reset();
 
-private:
+  private:
     byte window_line_counter;
 
     byte lcd_reg;
@@ -74,7 +74,7 @@ private:
     PixelInfo get_mixed_pixel();
 
     hex_codes get_hex_from_pixel(PixelInfo pixel_data);
-    
+
     void check_if_window_enabled();
 
     void check_and_load_pixels();
@@ -82,4 +82,4 @@ private:
     void check_and_transition_into_window();
 };
 
-#endif //GGBE_PIXELMAPPER_HPP
+#endif // GGBE_PIXELMAPPER_HPP

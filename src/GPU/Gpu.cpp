@@ -12,7 +12,6 @@ void GPU::raise_interrupts() {
     ptr_to_bus->write(if_address, interrupt_flags);
 }
 
-
 void GPU::update_stat_state() {
     byte stat_reg = ptr_to_bus->read(lcd_stat_address);
     stat_reg >>= 2;
@@ -43,12 +42,10 @@ void GPU::check_and_raise_stat_interrupts() {
     bool oam_bit = lcd_reg & (1 << 5);
     bool lyc_bit = lcd_reg & (1 << 6);
 
-    bool new_stat = (
-            (current_ppu_state == H_BLANK && hblank_bit)
-            || (current_ppu_state == V_BLANK && vblank_bit)
-            || (current_ppu_state == OAM_SCAN && oam_bit)
-            || (lyc_eq && lyc_bit)
-    );
+    bool new_stat =
+        ((current_ppu_state == H_BLANK && hblank_bit) ||
+         (current_ppu_state == V_BLANK && vblank_bit) ||
+         (current_ppu_state == OAM_SCAN && oam_bit) || (lyc_eq && lyc_bit));
 
     if (!old_stat && new_stat) {
         raise_interrupts();
@@ -66,7 +63,8 @@ void GPU::init_screen() {
 }
 
 GPU::GPU(Bus *mmu)
-        : texture{}, window{}, renderer{}, lcd_on(false), pixels{}, formatted_pixels{}, mapper(mmu) {
+    : texture{}, window{}, renderer{}, lcd_on(false), pixels{},
+      formatted_pixels{}, mapper(mmu) {
     cycles_accumulated = 0;
     ptr_to_bus = mmu;
     init_screen();
@@ -78,7 +76,8 @@ void GPU::check_and_get_registers() {
     if (ptr_to_bus->background_palette_written) {
         byte bcps_reg = ptr_to_bus->read(bcps_address);
         auto address = bcps_reg & 0x3F;
-        mapper.background_palette_to_color_map.at(address) = ptr_to_bus->read(bcpd_address);
+        mapper.background_palette_to_color_map.at(address) =
+            ptr_to_bus->read(bcpd_address);
         if (bcps_reg & (1 << 7)) {
             address++;
             ptr_to_bus->write(bcps_address, (1 << 7) | (address & 0x3F));
@@ -89,7 +88,8 @@ void GPU::check_and_get_registers() {
     if (ptr_to_bus->obj_palette_written) {
         byte ocps_reg = ptr_to_bus->read(ocps_address);
         auto address = ocps_reg & 0x3F;
-        mapper.obj_palette_to_color_map.at(address) = ptr_to_bus->read(ocpd_address);
+        mapper.obj_palette_to_color_map.at(address) =
+            ptr_to_bus->read(ocpd_address);
         if (ocps_reg & (1 << 7)) {
             address++;
             ptr_to_bus->write(ocps_address, (1 << 7) | (address & 0x3F));
@@ -163,9 +163,7 @@ void GPU::state_dispatch(int cycles) {
         default:
             return;
     }
-
 }
-
 
 void GPU::advance_scanline() {
     byte &fetcher_y = mapper.fetcher_y;
@@ -176,19 +174,19 @@ void GPU::advance_scanline() {
     current_ppu_state = mapper.advance_scan_line();
 
     if (fetcher_y == 0) {
-	static Uint32 prev_frame = SDL_GetTicks();
-	Uint32 curr_frame = SDL_GetTicks();
-	Uint32 time_passed = curr_frame - prev_frame;
+        static Uint32 prev_frame = SDL_GetTicks();
+        Uint32 curr_frame = SDL_GetTicks();
+        Uint32 time_passed = curr_frame - prev_frame;
 
-	// We try to ensure a delay of 16ms between frames for a
-	// frame rate of about 60fps
-	Uint32 required_delay = time_passed > 16 ? 0 : 16 - time_passed;
+        // We try to ensure a delay of 16ms between frames for a
+        // frame rate of about 60fps
+        Uint32 required_delay = time_passed > 16 ? 0 : 16 - time_passed;
 
         draw_screen();
-	SDL_Delay(required_delay);
+        SDL_Delay(required_delay);
 
-	prev_frame = SDL_GetTicks();
-   }
+        prev_frame = SDL_GetTicks();
+    }
 
     update_stat_state();
     update_stat_lyc();
@@ -196,15 +194,20 @@ void GPU::advance_scanline() {
 }
 
 void GPU::draw_screen() {
-    for (auto y_co_ordinate = 0; y_co_ordinate < screen_height; y_co_ordinate++) {
-        for (auto x_co_ordinate = 0; x_co_ordinate < screen_width; x_co_ordinate++) {
-            auto current_index = (screen_width * y_co_ordinate + x_co_ordinate) * 3;
+    for (auto y_co_ordinate = 0; y_co_ordinate < screen_height;
+         y_co_ordinate++) {
+        for (auto x_co_ordinate = 0; x_co_ordinate < screen_width;
+             x_co_ordinate++) {
+            auto current_index =
+                (screen_width * y_co_ordinate + x_co_ordinate) * 3;
             auto color = pixels.at(y_co_ordinate).at(x_co_ordinate);
-            formatted_pixels[current_index + 2] = static_cast<char>( color & 0xFF );
+            formatted_pixels[current_index + 2] =
+                static_cast<char>(color & 0xFF);
             color >>= 8;
-            formatted_pixels[current_index + 1] = static_cast<char>( color & 0xFF );
+            formatted_pixels[current_index + 1] =
+                static_cast<char>(color & 0xFF);
             color >>= 8;
-            formatted_pixels[current_index] = static_cast<char>( color & 0xFF );
+            formatted_pixels[current_index] = static_cast<char>(color & 0xFF);
         }
     }
 
@@ -229,13 +232,17 @@ void GPU::scan_sprites() {
     int line_y = mapper.fetcher_y;
 
     for (int sprite_id = 0;
-         sprite_id < sprite_count && sprites_loaded_ref.size() < max_sprites_per_scan_line; sprite_id++) {
+         sprite_id < sprite_count &&
+         sprites_loaded_ref.size() < max_sprites_per_scan_line;
+         sprite_id++) {
         word sprite_data_start_address = oam_start + 4 * sprite_id;
 
         byte flags = ptr_to_bus->read(sprite_data_start_address + 3);
 
         byte tile_id = ptr_to_bus->read(sprite_data_start_address + 2);
-        if (object_size_bit) { tile_id = tile_id & 0xFE; }
+        if (object_size_bit) {
+            tile_id = tile_id & 0xFE;
+        }
 
         byte sprite_x = ptr_to_bus->read(sprite_data_start_address + 1);
         byte sprite_y = ptr_to_bus->read(sprite_data_start_address + 0);
@@ -245,17 +252,20 @@ void GPU::scan_sprites() {
                 tile_id |= 0x1;
             sprites_loaded_ref.push_back({tile_id, PpuFlags(flags)});
 
-            sprite_position_map_ref.emplace_back(
-                    SpriteData{sprite_x, sprite_y}, index_in_loaded_sprites);
+            sprite_position_map_ref.emplace_back(SpriteData{sprite_x, sprite_y},
+                                                 index_in_loaded_sprites);
 
             index_in_loaded_sprites++;
         }
     }
 
-    std::sort(sprite_position_map_ref.begin(), sprite_position_map_ref.end(), [&](
-            std::pair<SpriteData, byte> &a, std::pair<SpriteData, byte> &b) {
-        return a.first.sprite_x < b.first.sprite_x || (a.first.sprite_x == b.first.sprite_x && a.second < b.second);
-    });
+    std::sort(
+        sprite_position_map_ref.begin(), sprite_position_map_ref.end(),
+        [&](std::pair<SpriteData, byte> &a, std::pair<SpriteData, byte> &b) {
+            return a.first.sprite_x < b.first.sprite_x ||
+                   (a.first.sprite_x == b.first.sprite_x &&
+                    a.second < b.second);
+        });
 }
 
 GPU::~GPU() {

@@ -8,7 +8,7 @@
 #include "MBC.hpp"
 
 class MBC0 : public MBC {
-public:
+  public:
     byte read_from_rom(word address) override;
 
     byte read_from_ram(word address) override;
@@ -18,4 +18,4 @@ public:
     void write_to_ram(word address, byte value) override;
 };
 
-#endif //GGBE_MBC0_HPP
+#endif // GGBE_MBC0_HPP

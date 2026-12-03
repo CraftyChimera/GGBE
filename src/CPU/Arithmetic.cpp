@@ -4,8 +4,9 @@
 
 #include "Cpu.hpp"
 
-CPU::arithmetic_op_args::arithmetic_op_args(byte src_value, byte value, bool carry) : src_value(src_value),
-                                                                                      value(value), carry(carry) {}
+CPU::arithmetic_op_args::arithmetic_op_args(byte src_value, byte value,
+                                            bool carry)
+    : src_value(src_value), value(value), carry(carry) {}
 
 void CPU::arithmetic_dispatch(int op_id, arithmetic::addr_modes &addr_mode) {
     if (arithmetic_check_and_deal_with_edge_cases(addr_mode))
@@ -16,24 +17,25 @@ void CPU::arithmetic_dispatch(int op_id, arithmetic::addr_modes &addr_mode) {
     arithmetic_set_result(result);
 }
 
-CPU::arithmetic_op_args CPU::arithmetic_get_args(arithmetic::addr_modes &addr_mode) {
+CPU::arithmetic_op_args
+CPU::arithmetic_get_args(arithmetic::addr_modes &addr_mode) {
     byte src_value = get(Reg::a);
     bool carry = get_carry();
     byte value = 0;
 
     switch (addr_mode) {
-        case arithmetic::addr_modes::IMM : //ADC A,u8
+        case arithmetic::addr_modes::IMM: // ADC A,u8
         {
             value = fetched[1];
             break;
         }
-        case arithmetic::addr_modes::REG : //ADC A,r8
+        case arithmetic::addr_modes::REG: // ADC A,r8
         {
             Reg reg_index = static_cast<Reg>(fetched[0] & 0x7);
             value = get(reg_index);
             break;
         }
-        case arithmetic::addr_modes::MEM :// ADC A,[HL]
+        case arithmetic::addr_modes::MEM: // ADC A,[HL]
         {
             value = read(get(DReg::hl));
             break;
@@ -45,12 +47,14 @@ CPU::arithmetic_op_args CPU::arithmetic_get_args(arithmetic::addr_modes &addr_mo
     return {src_value, value, carry};
 }
 
-bool CPU::arithmetic_check_and_deal_with_edge_cases(arithmetic::addr_modes &addr_mode) {
+bool CPU::arithmetic_check_and_deal_with_edge_cases(
+    arithmetic::addr_modes &addr_mode) {
     if (addr_mode == arithmetic::addr_modes::ADD_16) {
         tick_components();
         word src = get(DReg::hl);
 
-        // 0x09 - ADD HL,BC; 0x19 - ADD HL,DE; 0x29 - ADD HL,HL; 0x39 - ADD HL,SP
+        // 0x09 - ADD HL,BC; 0x19 - ADD HL,DE; 0x29 - ADD HL,HL; 0x39 - ADD
+        // HL,SP
         int bitmask = (fetched[0] >> 4);
         DReg reg_index = static_cast<DReg>(2 * bitmask);
         word addend = get(reg_index);
@@ -81,7 +85,6 @@ void CPU::arithmetic_set_result(FlagStatusResponseWrapper &result) {
     set(Reg::a, value);
 }
 
-
 word CPU::ADD_16(word src, word addend) {
     word temp = src + addend;
 
@@ -90,11 +93,7 @@ word CPU::ADD_16(word src, word addend) {
     bool c_bit = (src & 0xFFFF) + (addend & 0xFFFF) > 0xFFFF;
 
     auto new_flags = vector<FlagStatus>(
-            {
-                    {Flag::n, n_bit},
-                    {Flag::h, h_bit},
-                    {Flag::c, c_bit}
-            });
+        {{Flag::n, n_bit}, {Flag::h, h_bit}, {Flag::c, c_bit}});
     set_flags(new_flags);
     return temp;
 }
@@ -108,7 +107,6 @@ word CPU::ADD_TO_SP(word src_value, byte offset) {
     bool h_bit = (src_value & 0xF) + (signed_offset & 0xF) > 0xF;
     bool c_bit = (src_value & 0xFF) + (signed_offset & 0xFF) > 0xFF;
 
-
     auto new_flags = batch_fill({z_bit, n_bit, h_bit, c_bit});
     set_flags(new_flags);
     return temp;
@@ -117,16 +115,20 @@ word CPU::ADD_TO_SP(word src_value, byte offset) {
 FlagStatusResponseWrapper CPU::ADC(arithmetic_op_args &arg) {
     byte carry = arg.carry, old_value = arg.value;
 
-    //Reduce to ADD case by incrementing the value to be added by carry. Is Valid if arg.value + carry <= 0xFF(i.e. sum gives a valid 8-bit FlagStatusResponseWrapper without wraparound)
+    // Reduce to ADD case by incrementing the value to be added by carry. Is
+    // Valid if arg.value + carry <= 0xFF(i.e. sum gives a valid 8-bit
+    // FlagStatusResponseWrapper without wraparound)
     arg.value += carry;
     auto temp_result = CPU::ADD(arg);
 
-    //Wraparound case
+    // Wraparound case
     if ((old_value & 0xF) + (carry & 0xF) > 0xF)
-        temp_result.new_flag_status.emplace_back(add_flag_status_change(Flag::h, true));
+        temp_result.new_flag_status.emplace_back(
+            add_flag_status_change(Flag::h, true));
 
     if (old_value + carry > 0xFF)
-        temp_result.new_flag_status.emplace_back(add_flag_status_change(Flag::c, true));
+        temp_result.new_flag_status.emplace_back(
+            add_flag_status_change(Flag::c, true));
 
     return temp_result;
 }
@@ -134,20 +136,23 @@ FlagStatusResponseWrapper CPU::ADC(arithmetic_op_args &arg) {
 FlagStatusResponseWrapper CPU::SBC(arithmetic_op_args &arg) {
     byte carry = arg.carry, old_value = arg.value;
 
-    //Reduce to SUB case by incrementing the value to be subtracted by carry. Is Valid if arg.value + carry <= 255(i.e. sum gives a valid 8-bit byte without wraparound)
+    // Reduce to SUB case by incrementing the value to be subtracted by carry.
+    // Is Valid if arg.value + carry <= 255(i.e. sum gives a valid 8-bit byte
+    // without wraparound)
     arg.value += carry;
     auto temp_result = CPU::SUB(arg);
 
-    //Wraparound case
+    // Wraparound case
     if (old_value + carry > 0xFF)
-        temp_result.new_flag_status.emplace_back(add_flag_status_change(Flag::c, true));
+        temp_result.new_flag_status.emplace_back(
+            add_flag_status_change(Flag::c, true));
 
     if ((old_value & 0xF) + (carry & 0xF) > 0xF)
-        temp_result.new_flag_status.emplace_back(add_flag_status_change(Flag::h, true));
+        temp_result.new_flag_status.emplace_back(
+            add_flag_status_change(Flag::h, true));
 
     return temp_result;
 }
-
 
 FlagStatusResponseWrapper CPU::ADD(arithmetic_op_args &arg) {
     byte value = arg.value, src = arg.src_value;
@@ -215,4 +220,3 @@ FlagStatusResponseWrapper CPU::XOR(arithmetic_op_args &arg) {
 
     return {batch_fill({z_bit, n_bit, h_bit, c_bit}), value};
 }
-

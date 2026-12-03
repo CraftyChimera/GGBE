@@ -5,28 +5,27 @@
 #ifndef GGBE_CONSOLE_HPP
 #define GGBE_CONSOLE_HPP
 
-#include "Constants.hpp"
-#include "SDL.h"
+#include "../Bus/Bus.hpp"
 #include "../CPU/Cpu.hpp"
 #include "../GPU/Gpu.hpp"
-#include "../Bus/Bus.hpp"
+#include "Constants.hpp"
+#include "SDL.h"
 
 class Console {
 
-public:
+  public:
     Bus bus;
 
     int cycles_left_till_end_of_frame;
 
-private:
+  private:
     GPU gpu;
 
     CPU cpu;
 
     bool open;
 
-public:
-
+  public:
     explicit Console(vector<byte> &data);
 
     void run();
@@ -35,7 +34,7 @@ public:
 
     ~Console();
 
-private:
+  private:
     void init_sdl();
 
     std::unordered_map<int, int> keys_pressed_map;
@@ -43,4 +42,4 @@ private:
     void handle_event();
 };
 
-#endif //GGBE_CONSOLE_HPP
+#endif // GGBE_CONSOLE_HPP

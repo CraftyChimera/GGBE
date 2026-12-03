@@ -4,13 +4,13 @@
 
 #include "Cpu.hpp"
 
-CPU::bit_operations_op_args::bit_operations_op_args(byte test_bit, byte value, Reg reg) : test_bit(test_bit),
-                                                                                          value(value),
-                                                                                          location(reg) {}
+CPU::bit_operations_op_args::bit_operations_op_args(byte test_bit, byte value,
+                                                    Reg reg)
+    : test_bit(test_bit), value(value), location(reg) {}
 
-CPU::bit_operations_op_args::bit_operations_op_args(byte test_bit, byte value, word address) : test_bit(test_bit),
-                                                                                               value(value),
-                                                                                               location(address) {}
+CPU::bit_operations_op_args::bit_operations_op_args(byte test_bit, byte value,
+                                                    word address)
+    : test_bit(test_bit), value(value), location(address) {}
 
 void CPU::bit_operations_dispatch(int op_id, bit_op::addr_modes addr_mode) {
     auto args = bit_operations_get_args(addr_mode);
@@ -18,19 +18,20 @@ void CPU::bit_operations_dispatch(int op_id, bit_op::addr_modes addr_mode) {
     bit_operations_set_result(op_id, result, args);
 }
 
-CPU::bit_operations_op_args CPU::bit_operations_get_args(bit_op::addr_modes addressing_mode) {
+CPU::bit_operations_op_args
+CPU::bit_operations_get_args(bit_op::addr_modes addressing_mode) {
     byte temp = fetched.at(1);
     byte test_bit = (temp >> 3) & 0x7;
 
     switch (addressing_mode) {
-        //All the instructions of this class are CB prefixed
-        case bit_op::addr_modes::REG : //BIT u3,r8
+        // All the instructions of this class are CB prefixed
+        case bit_op::addr_modes::REG: // BIT u3,r8
         {
             Reg reg_index = static_cast<Reg>(temp & 0x7);
             return {test_bit, get(reg_index), reg_index};
         }
 
-        case bit_op::addr_modes::MEM :  // BIT u3,[HL]
+        case bit_op::addr_modes::MEM: // BIT u3,[HL]
         {
             word address = get(DReg::hl);
             return {test_bit, read(address), address};
@@ -40,7 +41,9 @@ CPU::bit_operations_op_args CPU::bit_operations_get_args(bit_op::addr_modes addr
     }
 }
 
-void CPU::bit_operations_set_result(int op_id, FlagStatusResponseWrapper &result, bit_operations_op_args &args) {
+void CPU::bit_operations_set_result(int op_id,
+                                    FlagStatusResponseWrapper &result,
+                                    bit_operations_op_args &args) {
     auto value = result.result_byte;
     auto new_flags = result.new_flag_status;
     set_flags(new_flags);
@@ -71,11 +74,7 @@ FlagStatusResponseWrapper CPU::BIT(bit_operations_op_args &arg) {
     bool n_bit = false;
     bool h_bit = true;
 
-    return {{
-                    {Flag::z, z_bit},
-                    {Flag::n, n_bit},
-                    {Flag::h, h_bit}
-            }, value};
+    return {{{Flag::z, z_bit}, {Flag::n, n_bit}, {Flag::h, h_bit}}, value};
 }
 
 FlagStatusResponseWrapper CPU::RES(bit_operations_op_args &arg) {

@@ -16,7 +16,7 @@ class MBC2 : public MBC {
     byte rom_bank_number;
     internal_ram_block built_in_ram_segment;
 
-public:
+  public:
     MBC2();
 
     byte read_from_rom(word address) override;
@@ -28,4 +28,4 @@ public:
     void write_to_ram(word address, byte value) override;
 };
 
-#endif //GGBE_MBC2_HPP
+#endif // GGBE_MBC2_HPP

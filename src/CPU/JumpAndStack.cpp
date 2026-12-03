@@ -4,7 +4,8 @@
 
 #include "Cpu.hpp"
 
-CPU::jump_stack_op_args::jump_stack_op_args() : jump_address(0), condition(-1) {}
+CPU::jump_stack_op_args::jump_stack_op_args()
+    : jump_address(0), condition(-1) {}
 
 void CPU::jump_stack_dispatch(int op_id, jump_stack::addr_modes addr_mode) {
     if (jump_stack_check_and_deal_with_edge_cases(op_id))
@@ -105,9 +106,7 @@ void CPU::POP(jump_stack_op_args &args) {
     set(reg, value);
 }
 
-void CPU::JP(jump_stack_op_args &args) {
-    set_pc(args.jump_address);
-}
+void CPU::JP(jump_stack_op_args &args) { set_pc(args.jump_address); }
 
 void CPU::JPC(jump_stack_op_args &args) {
     if (checkCondition(get(Reg::f), args.condition)) {
@@ -115,7 +114,7 @@ void CPU::JPC(jump_stack_op_args &args) {
     }
 }
 
-void CPU::CALL(jump_stack_op_args &args) { //RST
+void CPU::CALL(jump_stack_op_args &args) { // RST
     word new_pc = get(DReg::pc);
     byte hi = new_pc >> 8, lo = new_pc & 0xFF;
     push(hi);
@@ -129,7 +128,7 @@ void CPU::CALLC(jump_stack_op_args &args) {
     }
 }
 
-void CPU::RET([[maybe_unused]]jump_stack_op_args &args) {
+void CPU::RET([[maybe_unused]] jump_stack_op_args &args) {
     auto lo = pop();
     auto hi = pop();
     set_pc(lo + (hi << 8));
@@ -147,24 +146,25 @@ void CPU::RETI(jump_stack_op_args &args) {
     interrupt_buffer = 1;
 }
 
-CPU::jump_stack_op_args CPU::jump_stack_get_args(jump_stack::addr_modes addressing_mode) {
+CPU::jump_stack_op_args
+CPU::jump_stack_get_args(jump_stack::addr_modes addressing_mode) {
     jump_stack_op_args result;
     switch (addressing_mode) {
-        case jump_stack::addr_modes::PUSH_POP :// PUSH/POP r16
+        case jump_stack::addr_modes::PUSH_POP: // PUSH/POP r16
         {
             byte opc = fetched[0];
             result.condition = 2 * ((opc >> 4) & 0x3);
             break;
         }
-        case jump_stack::addr_modes::NOTHING :
-        case jump_stack::addr_modes::MEM : //JP HL
+        case jump_stack::addr_modes::NOTHING:
+        case jump_stack::addr_modes::MEM: // JP HL
         {
             byte opc = fetched[0];
             result.condition = 2 * ((opc & 0x10) > 0) + ((opc & 0x08) > 0);
             result.jump_address = get(DReg::hl);
             break;
         }
-        case jump_stack::addr_modes::IMM ://JP u16
+        case jump_stack::addr_modes::IMM: // JP u16
         {
             word address = fetched[1], hi = fetched[2];
             address += (hi << 8);
@@ -173,7 +173,7 @@ CPU::jump_stack_op_args CPU::jump_stack_get_args(jump_stack::addr_modes addressi
             result.jump_address = address;
             break;
         }
-        case jump_stack::addr_modes::REL ://JR e8
+        case jump_stack::addr_modes::REL: // JR e8
         {
             auto offset = static_cast<s_byte>(fetched.at(1));
             byte opc = fetched[0];
@@ -185,7 +185,7 @@ CPU::jump_stack_op_args CPU::jump_stack_get_args(jump_stack::addr_modes addressi
                 result.condition = 2;
             break;
         }
-        case jump_stack::addr_modes::RST ://RSTs
+        case jump_stack::addr_modes::RST: // RSTs
         {
             byte opc = fetched[0];
             result.jump_address = opc - 0xC7;

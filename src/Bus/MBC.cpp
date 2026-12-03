@@ -4,7 +4,9 @@
 
 #include "MBC.hpp"
 
-MBC::MBC() : number_of_rom_banks{}, number_of_ram_banks{}, rom_segment{}, ram_segment{} {}
+MBC::MBC()
+    : number_of_rom_banks{}, number_of_ram_banks{}, rom_segment{},
+      ram_segment{} {}
 
 void MBC::init_data(vector<byte> &data) {
     byte ram_identifier = data.at(0x149);
@@ -18,9 +20,10 @@ void MBC::init_data(vector<byte> &data) {
     rom_segment.resize(number_of_rom_banks, {});
     size_t rom_size = rom_block_size * number_of_rom_banks;
     for (size_t address = 0; address < rom_size; address++) {
-        rom_segment.at(address / rom_block_size).at(address % rom_block_size) = data.at(address);
+        rom_segment.at(address / rom_block_size).at(address % rom_block_size) =
+            data.at(address);
     }
 
     std::cout << std::dec << "Rom:\t" << number_of_rom_banks << "\n";
-    std::cout << std::hex << "MBC: \t" << (int) data.at(0x147) << "\n";
+    std::cout << std::hex << "MBC: \t" << (int)data.at(0x147) << "\n";
 }

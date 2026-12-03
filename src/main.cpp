@@ -17,4 +17,3 @@ int main(int argv, char **argc) {
     console.run();
     return 0;
 }
-

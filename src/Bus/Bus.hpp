@@ -34,7 +34,7 @@ using High_RAM = array<byte, high_ram_size>;
 
 class Bus {
 
-private:
+  private:
     MBC *memory_controller;
 
     int vram_bank_number;
@@ -61,8 +61,7 @@ private:
 
     bool hdma_active;
 
-public:
-
+  public:
     bool is_cgb;
 
     bool oam_dma_active;
@@ -82,8 +81,8 @@ public:
     bool background_palette_written;
 
     bool obj_palette_written;
-    
-private:
+
+  private:
     void load_cartridge_data(vector<byte> &data);
 
     void init_memory_controller(vector<byte> &data);
@@ -92,8 +91,7 @@ private:
 
     void start_cgb_dma(byte hdma5_reg);
 
-public:
-
+  public:
     ~Bus();
 
     explicit Bus(vector<byte> &data);
@@ -109,4 +107,4 @@ public:
     void run_gdma();
 };
 
-#endif //GGBE_BUS_HPP
+#endif // GGBE_BUS_HPP

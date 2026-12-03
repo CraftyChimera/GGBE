@@ -6,13 +6,13 @@
 #define GGBE_CONSTANTS_HPP
 
 #include <array>
-#include <vector>
+#include <cstdint>
 #include <iostream>
 #include <set>
-#include <cstdint>
+#include <vector>
 
-using std::vector;
 using std::cout;
+using std::vector;
 
 using byte = uint8_t;
 using s_byte = int8_t;
@@ -58,4 +58,4 @@ constexpr word opri_address = 0xFF6C;
 constexpr word svbk_address = 0xFF70;
 
 constexpr word ie_address = 0xFFFF;
-#endif //GGBE_CONSTANTS_HPP
+#endif // GGBE_CONSTANTS_HPP

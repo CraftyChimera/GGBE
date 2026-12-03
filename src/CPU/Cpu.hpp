@@ -6,8 +6,8 @@
 #define GGBE_CPU_HPP
 
 #include "CpuUtility.hpp"
-#include "Timer.hpp"
 #include "Instructions.hpp"
+#include "Timer.hpp"
 #include <fstream>
 #include <sstream>
 
@@ -17,12 +17,12 @@ class Console;
 
 class CPU {
 
-public:
+  public:
     bool start_logging;
 
     std::vector<bool> keys_pressed;
 
-private:
+  private:
     bool is_boot;
     word SP, PC;
     std::array<byte, 9> reg_mapper;
@@ -48,12 +48,12 @@ private:
 
     int interrupt_buffer;
 
-public:
+  public:
     explicit CPU(Console *console);
 
     void run_instruction_cycle();
 
-private:
+  private:
     [[maybe_unused]] void debug();
 
     void set_boot_values();
@@ -94,7 +94,6 @@ private:
 
     bool get_carry();
 
-
     // ARITHMETIC
 
     struct arithmetic_op_args {
@@ -109,7 +108,8 @@ private:
 
     void arithmetic_dispatch(int op_id, arithmetic::addr_modes &addr_mode);
 
-    bool arithmetic_check_and_deal_with_edge_cases(arithmetic::addr_modes &addr_mode);
+    bool arithmetic_check_and_deal_with_edge_cases(
+        arithmetic::addr_modes &addr_mode);
 
     void arithmetic_set_result(FlagStatusResponseWrapper &result);
 
@@ -133,9 +133,8 @@ private:
 
     static FlagStatusResponseWrapper XOR(arithmetic_op_args &arg);
 
-    const std::function<FlagStatusResponseWrapper(arithmetic_op_args &)> arithmetic_op_codes[8] = {ADD, ADC, AND, CP,
-                                                                                                   OR, SBC, SUB, XOR};
-
+    const std::function<FlagStatusResponseWrapper(arithmetic_op_args &)>
+        arithmetic_op_codes[8] = {ADD, ADC, AND, CP, OR, SBC, SUB, XOR};
 
     // UNARY
 
@@ -147,7 +146,6 @@ private:
         unary_op_args(Reg reg, byte value, bool carry);
 
         unary_op_args(word address, byte value, bool carry);
-
     };
 
     unary_op_args get_unary_args_cb(unary::addr_modes &addr_mode);
@@ -158,9 +156,11 @@ private:
 
     void unary_dispatch(int op_id, unary::addr_modes &addr_mode);
 
-    bool unary_check_and_deal_with_edge_cases(int op_id, unary::addr_modes &addr_mode);
+    bool unary_check_and_deal_with_edge_cases(int op_id,
+                                              unary::addr_modes &addr_mode);
 
-    void unary_set_result(FlagStatusResponseWrapper &result, unary_op_args &args);
+    void unary_set_result(FlagStatusResponseWrapper &result,
+                          unary_op_args &args);
 
     void DI_r16(int op_id);
 
@@ -188,7 +188,7 @@ private:
     // duplicate msb/lsb
     static FlagStatusResponseWrapper SRA(unary_op_args &arg);
 
-    //Special RL,RR,RLC,RRC variants for A
+    // Special RL,RR,RLC,RRC variants for A
     static FlagStatusResponseWrapper RLA(unary_op_args &arg);
 
     static FlagStatusResponseWrapper RRA(unary_op_args &arg);
@@ -201,11 +201,9 @@ private:
 
     static FlagStatusResponseWrapper RR_helper(unary_op_args &arg, byte msb);
 
-    const std::function<FlagStatusResponseWrapper(unary_op_args &)> unary_op_codes[14] = {INC, DEC, SWAP, RL, RLA, RLC,
-                                                                                          RLCA,
-                                                                                          RR, RRA, RRC, RRCA, SLA, SRL,
-                                                                                          SRA};
-
+    const std::function<FlagStatusResponseWrapper(unary_op_args &)>
+        unary_op_codes[14] = {INC, DEC, SWAP, RL,   RLA, RLC, RLCA,
+                              RR,  RRA, RRC,  RRCA, SLA, SRL, SRA};
 
     // BIT OP
 
@@ -219,11 +217,13 @@ private:
         bit_operations_op_args(byte test_bit, byte value, word address);
     };
 
-    bit_operations_op_args bit_operations_get_args(bit_op::addr_modes addressing_mode);
+    bit_operations_op_args
+    bit_operations_get_args(bit_op::addr_modes addressing_mode);
 
     void bit_operations_dispatch(int op_id, bit_op::addr_modes addr_mode);
 
-    void bit_operations_set_result(int op_id, FlagStatusResponseWrapper &result, bit_operations_op_args &args);
+    void bit_operations_set_result(int op_id, FlagStatusResponseWrapper &result,
+                                   bit_operations_op_args &args);
 
     static FlagStatusResponseWrapper BIT(bit_operations_op_args &);
 
@@ -231,19 +231,16 @@ private:
 
     static FlagStatusResponseWrapper SET(bit_operations_op_args &);
 
-    const std::function<FlagStatusResponseWrapper(bit_operations_op_args &)> bit_operations_op_codes[3] = {BIT, RES,
-                                                                                                           SET};
-
+    const std::function<FlagStatusResponseWrapper(bit_operations_op_args &)>
+        bit_operations_op_codes[3] = {BIT, RES, SET};
 
     // LOAD
 
     void load_dispatch(int op_id, load::addr_modes addr_mode);
 
-
     // STORE
 
     void store_dispatch(int op_id, store::addr_modes addr_mode);
-
 
     // JUMP+STACK
 
@@ -254,7 +251,8 @@ private:
         jump_stack_op_args();
     };
 
-    jump_stack_op_args jump_stack_get_args(jump_stack::addr_modes addressing_mode);
+    jump_stack_op_args
+    jump_stack_get_args(jump_stack::addr_modes addressing_mode);
 
     void jump_stack_dispatch(int op_id, jump_stack::addr_modes addr_mode);
 
@@ -280,7 +278,6 @@ private:
 
     void PUSH(jump_stack_op_args &args);
 
-
     // Misc
 
     void misc_dispatch(int op_id, misc::addr_modes &addr_mode);
@@ -304,5 +301,4 @@ private:
     void NOP();
 };
 
-
-#endif //GGBE_CPU_HPP
+#endif // GGBE_CPU_HPP

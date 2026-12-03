@@ -6,9 +6,9 @@
 #define GGBE_PARSER_HPP
 
 #include "Constants.hpp"
-#include <string>
 #include <fstream>
+#include <string>
 
 vector<byte> read_file(const std::string &path, bool is_boot = false);
 
-#endif //GGBE_PARSER_HPP
+#endif // GGBE_PARSER_HPP

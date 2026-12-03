@@ -2,12 +2,14 @@
 // Created by drake on 27/8/22.
 //
 
+#include "Cpu.hpp"
 #include "../Base/Console.hpp"
 #include "../Base/Parser.hpp"
-#include "Cpu.hpp"
 #include "Instructions.hpp"
 
-CPU::CPU(Console *base) : reg_mapper{}, console(base), ptr_to_bus(&console->bus), timer(ptr_to_bus) {
+CPU::CPU(Console *base)
+    : reg_mapper{}, console(base), ptr_to_bus(&console->bus),
+      timer(ptr_to_bus) {
     SP = 0x0000;
     PC = 0x0000;
     fetched = {};
@@ -58,7 +60,7 @@ std::string byte_to_string(byte x) {
     std::string result(stream.str());
     result = std::string(2 - result.size(), '0') + result;
 
-    for (auto &y: result)
+    for (auto &y : result)
         if (y - 'a' >= 0 && y - 'a' <= 'z' - 'a')
             y -= 32;
 
@@ -71,7 +73,7 @@ std::string word_to_string(word x) {
     std::string result(stream.str());
     result = std::string(4 - result.size(), '0') + result;
 
-    for (auto &y: result)
+    for (auto &y : result)
         if (y - 'a' >= 0 && y - 'a' <= 'z' - 'a')
             y -= 32;
 
@@ -103,13 +105,9 @@ void CPU::run_instruction_cycle() {
     set_interrupt_master_flag();
 }
 
-void CPU::push(byte to_push) {
-    write(--SP, to_push);
-}
+void CPU::push(byte to_push) { write(--SP, to_push); }
 
-byte CPU::pop() {
-    return read(SP++);
-}
+byte CPU::pop() { return read(SP++); }
 
 byte CPU::read(word address, bool tick) {
     if (tick)
@@ -137,7 +135,7 @@ void CPU::write(word address, byte value, bool tick) {
             is_boot = false;
     }
 
-    if (address == 0xFF44) //Read-Only register for CPU
+    if (address == 0xFF44) // Read-Only register for CPU
         return;
 
     if (address == dma_address)
@@ -211,7 +209,7 @@ void CPU::set_pc(word address, bool flush) {
 
 void CPU::set_flags(vector<FlagStatus> &new_flags) {
     byte F = get(Reg::f);
-    for (auto flag_c: new_flags) {
+    for (auto flag_c : new_flags) {
         Flag bit = flag_c.bit;
         bool set = flag_c.status;
         auto bit_pos = static_cast<int>(bit);
@@ -225,8 +223,8 @@ void CPU::set_flags(vector<FlagStatus> &new_flags) {
 }
 
 void CPU::fetch() {
-    //if (start_logging)
-    //    debug();
+    // if (start_logging)
+    //     debug();
     auto bytes_to_fetch = current_instruction.bytes_to_fetch;
     fetched = {};
 
@@ -246,7 +244,8 @@ void CPU::decode_and_execute() {
 
     switch (Type) {
         case Type::ARITHMETIC:
-            arithmetic_dispatch(op_id, std::get<arithmetic::addr_modes>(addr_mode));
+            arithmetic_dispatch(op_id,
+                                std::get<arithmetic::addr_modes>(addr_mode));
             return;
 
         case Type::UNARY:
@@ -254,7 +253,8 @@ void CPU::decode_and_execute() {
             return;
 
         case Type::BIT_OP:
-            bit_operations_dispatch(op_id, std::get<bit_op::addr_modes>(addr_mode));
+            bit_operations_dispatch(op_id,
+                                    std::get<bit_op::addr_modes>(addr_mode));
             return;
 
         case Type::LOAD:
@@ -266,7 +266,8 @@ void CPU::decode_and_execute() {
             return;
 
         case Type::JUMP:
-            jump_stack_dispatch(op_id, std::get<jump_stack::addr_modes>(addr_mode));
+            jump_stack_dispatch(op_id,
+                                std::get<jump_stack::addr_modes>(addr_mode));
             return;
 
         case Type::MISC:
@@ -290,13 +291,15 @@ void CPU::set_interrupt_master_flag() {
 }
 
 void CPU::handle_interrupts() {
-    const vector<word> interrupt_vectors = {0x0040, 0x0048, 0x0050, 0x0058, 0x0060};
+    const vector<word> interrupt_vectors = {0x0040, 0x0048, 0x0050, 0x0058,
+                                            0x0060};
     for (auto bit_pos = 0; bit_pos < 5; bit_pos++) {
         if ((interrupt_data & (1 << bit_pos)) == 0)
             continue;
 
         /*if (start_logging)
-            write_file << std::dec << counter++ << " INT RAISED: " << (interrupt_data) << "\n";
+            write_file << std::dec << counter++ << " INT RAISED: " <<
+           (interrupt_data) << "\n";
         */
 
         IME = false;
@@ -343,8 +346,9 @@ std::string CPU::get_string_to_write() {
     auto if_reg = read(if_address, false) & 0x1F;
     auto stat_reg = read(lcd_stat_address, false);
 
-    std::string interrupt =
-            " IME: " + byte_to_string(IME) + " IE: " + byte_to_string(ie_reg) + " IF: " + byte_to_string(if_reg);
+    std::string interrupt = " IME: " + byte_to_string(IME) +
+                            " IE: " + byte_to_string(ie_reg) +
+                            " IF: " + byte_to_string(if_reg);
 
     auto tima_reg = read(tima_address, false);
     auto div_reg = read(div_address, false);
@@ -357,16 +361,17 @@ std::string CPU::get_string_to_write() {
                               " TAC: " + byte_to_string(tac_reg);
 
     std::string gpu_status = " LY: " + byte_to_string(read(ly_address, false));
-    std::string mem_bits = " (" + byte_to_string(read(PC, false)) +
-                           " " + byte_to_string(read(PC + 1, false)) +
-                           " " + byte_to_string(read(PC + 2, false)) +
-                           " " + byte_to_string(read(PC + 3, false)) +
-                           ")";
+    std::string mem_bits = " (" + byte_to_string(read(PC, false)) + " " +
+                           byte_to_string(read(PC + 1, false)) + " " +
+                           byte_to_string(read(PC + 2, false)) + " " +
+                           byte_to_string(read(PC + 3, false)) + ")";
 
     std::string ppu =
-            " LCD_C: " + byte_to_string(read(lcd_control_address, false)) + " STAT: " + byte_to_string(stat_reg);
+        " LCD_C: " + byte_to_string(read(lcd_control_address, false)) +
+        " STAT: " + byte_to_string(stat_reg);
 
-    return timer_stats + interrupt + _8bit_to_write + _16bit_to_write + mem_bits;
+    return timer_stats + interrupt + _8bit_to_write + _16bit_to_write +
+           mem_bits;
 }
 
 [[maybe_unused]] void CPU::debug() {
@@ -386,6 +391,4 @@ bool CPU::is_interrupt_pending() {
     return (interrupt_data != 0);
 }
 
-bool CPU::get_carry() {
-    return get(Reg::f) & (1 << Flag::c);
-}
+bool CPU::get_carry() { return get(Reg::f) & (1 << Flag::c); }

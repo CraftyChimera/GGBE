@@ -38,7 +38,8 @@ void CPU::store_dispatch(int op_id, store::addr_modes addr_mode) {
             return;
         }
 
-        case store::addr_modes::MEM_r16: // STORE (r16),A: STORE (BC),A and STORE (DE),A
+        case store::addr_modes::MEM_r16: // STORE (r16),A: STORE (BC),A and
+                                         // STORE (DE),A
         {
             DReg dest_reg = static_cast<DReg>(2 * (fetched[0] >> 4));
             word dest_address = get(dest_reg);
@@ -54,8 +55,10 @@ void CPU::store_dispatch(int op_id, store::addr_modes addr_mode) {
 
             write(dest_address, src_value);
 
-            if (op_id == store::op::INCREMENT) dest_address++;
-            if (op_id == store::op::DECREMENT) dest_address--;
+            if (op_id == store::op::INCREMENT)
+                dest_address++;
+            if (op_id == store::op::DECREMENT)
+                dest_address--;
 
             // INC/DEC HL after store
             set(DReg::hl, dest_address);
@@ -87,5 +90,4 @@ void CPU::store_dispatch(int op_id, store::addr_modes addr_mode) {
         default:
             std::cout << "Fall through Store\n";
     }
-
 }

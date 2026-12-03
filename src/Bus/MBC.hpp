@@ -17,7 +17,7 @@ using rom_block = array<byte, rom_block_size>;
 using external_ram_block = array<byte, external_ram_size>;
 
 class MBC {
-public:
+  public:
     size_t number_of_rom_banks;
     size_t number_of_ram_banks;
 
@@ -39,4 +39,4 @@ public:
     virtual void write_to_ram(word address, byte value) = 0;
 };
 
-#endif //GGBE_MBC_HPP
+#endif // GGBE_MBC_HPP

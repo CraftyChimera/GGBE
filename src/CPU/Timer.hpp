@@ -5,8 +5,8 @@
 #ifndef GGBE_TIMER_HPP
 #define GGBE_TIMER_HPP
 
-#include "../Bus/Bus.hpp"
 #include "../Base/Constants.hpp"
+#include "../Bus/Bus.hpp"
 
 using bit = bool;
 
@@ -16,7 +16,7 @@ class Timer {
     bit old_bit;
     Bus *ptr_to_bus;
 
-public:
+  public:
     int cycles_to_irq;
 
     uint16_t system_clock;
@@ -27,7 +27,7 @@ public:
 
     void tick();
 
-private:
+  private:
     [[nodiscard]] bool select_input_bit() const;
 
     void detect_edge_and_increment_timer();
@@ -45,4 +45,4 @@ private:
     void check_and_handle_irq();
 };
 
-#endif //GGBE_TIMER_HPP
+#endif // GGBE_TIMER_HPP

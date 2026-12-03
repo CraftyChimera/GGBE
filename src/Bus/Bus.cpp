@@ -10,7 +10,8 @@
 #include "MBC5.hpp"
 
 Bus::Bus(vector<byte> &data)
-        : memory_controller{}, oam_segment{}, io_regs{}, high_ram_segment{}, interrupt_enable{} {
+    : memory_controller{}, oam_segment{}, io_regs{}, high_ram_segment{},
+      interrupt_enable{} {
     is_cgb = false;
     lcdc_write = false;
     lyc_written = false;
@@ -39,9 +40,7 @@ Bus::Bus(vector<byte> &data)
     }
 }
 
-Bus::~Bus() {
-    delete memory_controller;
-}
+Bus::~Bus() { delete memory_controller; }
 
 void Bus::write(word address, byte value, bool is_cpu) {
     if (address < 0x8000) {
@@ -69,14 +68,16 @@ void Bus::write(word address, byte value, bool is_cpu) {
         return;
     }
 
-    if (address < 0xFE00) return;
+    if (address < 0xFE00)
+        return;
 
     if (address < 0xFEA0) {
         oam_segment.at(address - 0xFE00) = value;
         return;
     }
 
-    if (address < 0xFF00) return;
+    if (address < 0xFF00)
+        return;
 
     if (address < 0xFF80) {
         if (!is_cpu) {
@@ -182,7 +183,6 @@ void Bus::start_oam_dma(byte high_address) {
         oam_segment.at(i) = read(dma_high + i);
 }
 
-
 void Bus::start_cgb_dma(byte hdma5_reg) {
     if (!is_cgb)
         return;
@@ -209,7 +209,8 @@ void Bus::start_cgb_dma(byte hdma5_reg) {
 
 void Bus::run_gdma() {
     for (int i = 0; i < cgb_dma_length; i++)
-        vram_segment.at(vram_bank_number).at(cgb_dma_dest_address++ & 0x1FFF) = read(cgb_dma_source_address++);
+        vram_segment.at(vram_bank_number).at(cgb_dma_dest_address++ & 0x1FFF) =
+            read(cgb_dma_source_address++);
 
     io_regs.at(hdma5_address - 0xFF00) = 0xFF;
 }
@@ -220,8 +221,8 @@ void Bus::run_hdma_iteration() {
 
     int length_of_transfer = 0x10;
     for (int i = 0; i < length_of_transfer; i++)
-        vram_segment.at(vram_bank_number).at(cgb_dma_dest_address++ & 0x1FFF) = read(
-                cgb_dma_source_address++);
+        vram_segment.at(vram_bank_number).at(cgb_dma_dest_address++ & 0x1FFF) =
+            read(cgb_dma_source_address++);
 
     cgb_dma_length -= length_of_transfer;
     hdma_active = (cgb_dma_length != 0);
@@ -240,7 +241,7 @@ void Bus::run_hdma_iteration() {
 
 void Bus::load_cartridge_data(vector<byte> &data) {
     byte cgb_data = data.at(0x143);
-    std::cout << std::hex << "CGB \t" << (int) data.at(0x143) << "\n";
+    std::cout << std::hex << "CGB \t" << (int)data.at(0x143) << "\n";
     if (cgb_data == 0x80 || cgb_data == 0xC0)
         is_cgb = true;
 

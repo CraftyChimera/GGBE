@@ -13,7 +13,7 @@ class MBC3 : public MBC {
     byte rom_bank_number;
     byte ram_bank_number;
 
-public:
+  public:
     MBC3();
 
     byte read_from_rom(word address) override;
@@ -25,4 +25,4 @@ public:
     void write_to_ram(word address, byte value) override;
 };
 
-#endif //GGBE_MBC3_HPP
+#endif // GGBE_MBC3_HPP

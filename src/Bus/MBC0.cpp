@@ -6,8 +6,12 @@
 
 byte MBC0::read_from_rom(word address) {
 
-    if (address < 0x4000) { return rom_segment.at(0).at(address - 0x0000); }
-    if (address < 0x8000) { return rom_segment.at(1).at(address - 0x4000); }
+    if (address < 0x4000) {
+        return rom_segment.at(0).at(address - 0x0000);
+    }
+    if (address < 0x8000) {
+        return rom_segment.at(1).at(address - 0x4000);
+    }
     return 0xFF;
 }
 
@@ -17,9 +21,11 @@ byte MBC0::read_from_ram(word address) {
 }
 
 void MBC0::write_to_rom(word address, byte value) {
-    std::cout << std::hex << "Illegal rom write\t" << address << " " << (int) value << "\n";
+    std::cout << std::hex << "Illegal rom write\t" << address << " "
+              << (int)value << "\n";
 }
 
 void MBC0::write_to_ram(word address, byte value) {
-    std::cout << std::hex << "Illegal ram write\t" << address << " " << (int) value << "\n";
+    std::cout << std::hex << "Illegal ram write\t" << address << " "
+              << (int)value << "\n";
 }

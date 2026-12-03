@@ -2,9 +2,9 @@
 // Created by drake on 23/10/22.
 //
 
-#include <algorithm>
 #include "PixelMapper.hpp"
 #include "../Bus/Bus.hpp"
+#include <algorithm>
 
 PixelMapper::PixelMapper(Bus *mem) : current_scanline{}, mem_ptr(mem) {
     windows_enabled = false;
@@ -37,7 +37,7 @@ State PixelMapper::advance_scan_line() {
     fetcher_y++;
     is_in_window = false;
 
-    //Update LY value
+    // Update LY value
     mem_ptr->write(ly_address, fetcher_y % 154);
 
     if (fetcher_y == screen_height_with_pseudo_scan_lines) {
@@ -79,13 +79,15 @@ void PixelMapper::operator()(int cycles) {
             get_current_background_pixels();
 
         if (fetcher_x == 0) {
-            background_pixel_queue = std::deque<PixelInfo>(background_pixel_queue.begin() + scroll_offset,
-                                                           background_pixel_queue.end());
+            background_pixel_queue = std::deque<PixelInfo>(
+                background_pixel_queue.begin() + scroll_offset,
+                background_pixel_queue.end());
         }
 
         check_and_transition_into_window();
         check_and_load_pixels();
-        current_scanline.at(fetcher_x++) = get_hex_from_pixel(get_mixed_pixel());
+        current_scanline.at(fetcher_x++) =
+            get_hex_from_pixel(get_mixed_pixel());
 
         if (is_in_window)
             window_x++;
@@ -99,7 +101,8 @@ hex_codes PixelMapper::get_hex_from_pixel(PixelInfo pixel_data) {
     int color_data_used = -1;
 
     if (!mem_ptr->is_cgb) {
-        constexpr std::array<hex_codes, 4> color_map = {0xe0f8d0, 0x88c070, 0x346856, 0x081820};
+        constexpr std::array<hex_codes, 4> color_map = {0xe0f8d0, 0x88c070,
+                                                        0x346856, 0x081820};
 
         if (pixel_data.is_sprite) {
             switch (pixel_data.palette) {
@@ -126,9 +129,11 @@ hex_codes PixelMapper::get_hex_from_pixel(PixelInfo pixel_data) {
         int offset = palette_number * 8 + color_id * 2;
         byte byte1, byte2;
         if (pixel_data.is_sprite)
-            byte1 = obj_palette_to_color_map.at(offset), byte2 = obj_palette_to_color_map.at(offset + 1);
+            byte1 = obj_palette_to_color_map.at(offset),
+            byte2 = obj_palette_to_color_map.at(offset + 1);
         else
-            byte1 = background_palette_to_color_map.at(offset), byte2 = background_palette_to_color_map.at(offset + 1);
+            byte1 = background_palette_to_color_map.at(offset),
+            byte2 = background_palette_to_color_map.at(offset + 1);
 
         auto get_color_in_888_format = [&]() {
             auto r = byte1 & 0x1F;
@@ -182,16 +187,19 @@ void PixelMapper::get_current_background_pixels() {
     word current_tile_base_addr = tile_map_base_addr + tile_x + 32 * tile_y;
     auto tile_num = mem_ptr->read_vram_bank(current_tile_base_addr, 0);
     if (mem_ptr->is_cgb)
-        flag_data = PpuFlags(mem_ptr->read_vram_bank(current_tile_base_addr, 1));
+        flag_data =
+            PpuFlags(mem_ptr->read_vram_bank(current_tile_base_addr, 1));
 
     auto block_id = tile_num / 128;
     auto block_offset = tile_num % 128;
-    word start_of_tile_address =
-            tile_data_start_address + block_id * tile_map_block_size + 16 * block_offset;
+    word start_of_tile_address = tile_data_start_address +
+                                 block_id * tile_map_block_size +
+                                 16 * block_offset;
 
     if (!tile_data_area_bit)
-        start_of_tile_address =
-                tile_data_start_address + (1 - block_id) * tile_map_block_size + 16 * block_offset;
+        start_of_tile_address = tile_data_start_address +
+                                (1 - block_id) * tile_map_block_size +
+                                16 * block_offset;
 
     auto y_offset = (scy + fetcher_y) % 8;
 
@@ -207,15 +215,18 @@ void PixelMapper::get_current_background_pixels() {
     for (int pixel_id = 0; pixel_id < 8; pixel_id++) {
         PixelInfo current_pixel{};
 
-        byte low_byte = mem_ptr->read_vram_bank(address_of_low_byte, flag_data.vram_bank);
-        byte high_byte = mem_ptr->read_vram_bank(address_of_high_byte, flag_data.vram_bank);
+        byte low_byte =
+            mem_ptr->read_vram_bank(address_of_low_byte, flag_data.vram_bank);
+        byte high_byte =
+            mem_ptr->read_vram_bank(address_of_high_byte, flag_data.vram_bank);
         auto pixel_bitmask = 7 - pixel_id;
         if (flag_data.x_flip)
             pixel_bitmask = pixel_id;
 
-        byte high_bit_at_pos = (bool) (high_byte & (1 << (pixel_bitmask)));
-        byte low_bit_at_pos = (bool) (low_byte & (1 << (pixel_bitmask)));
-        byte current_pixel_color_number = (high_bit_at_pos << 1) | low_bit_at_pos;
+        byte high_bit_at_pos = (bool)(high_byte & (1 << (pixel_bitmask)));
+        byte low_bit_at_pos = (bool)(low_byte & (1 << (pixel_bitmask)));
+        byte current_pixel_color_number =
+            (high_bit_at_pos << 1) | low_bit_at_pos;
 
         current_pixel.is_sprite = false;
         current_pixel.color_id = current_pixel_color_number;
@@ -263,17 +274,20 @@ std::deque<SpritePixelInfo> PixelMapper::load_new_sprite_pixels() {
     for (int pixel_id = 0; pixel_id < 8; pixel_id++) {
         SpritePixelInfo current_pixel{};
 
-        byte low_byte = mem_ptr->read_vram_bank(address_of_low_byte, flag_data.vram_bank);
-        byte high_byte = mem_ptr->read_vram_bank(address_of_high_byte, flag_data.vram_bank);
+        byte low_byte =
+            mem_ptr->read_vram_bank(address_of_low_byte, flag_data.vram_bank);
+        byte high_byte =
+            mem_ptr->read_vram_bank(address_of_high_byte, flag_data.vram_bank);
 
         auto pixel_bitmask = 7 - pixel_id;
 
         if (flag_data.x_flip)
             pixel_bitmask = pixel_id;
 
-        byte high_bit_at_pos = (bool) (high_byte & (1 << pixel_bitmask));
-        byte low_bit_at_pos = (bool) (low_byte & (1 << pixel_bitmask));
-        byte current_pixel_color_number = (high_bit_at_pos << 1) | low_bit_at_pos;
+        byte high_bit_at_pos = (bool)(high_byte & (1 << pixel_bitmask));
+        byte low_bit_at_pos = (bool)(low_byte & (1 << pixel_bitmask));
+        byte current_pixel_color_number =
+            (high_bit_at_pos << 1) | low_bit_at_pos;
 
         current_pixel.is_sprite = true;
         current_pixel.color_id = current_pixel_color_number;
@@ -292,7 +306,8 @@ std::deque<SpritePixelInfo> PixelMapper::load_new_sprite_pixels() {
     return current_sprite_pixels;
 }
 
-void PixelMapper::load_pixels_into_sprite_queue(std::deque<SpritePixelInfo> pixels) {
+void PixelMapper::load_pixels_into_sprite_queue(
+    std::deque<SpritePixelInfo> pixels) {
     if (!mem_ptr->is_cgb) {
         for (std::size_t offset = 0; offset < pixels.size(); offset++) {
             if (offset >= sprite_pixel_queue.size())
@@ -307,7 +322,8 @@ void PixelMapper::load_pixels_into_sprite_queue(std::deque<SpritePixelInfo> pixe
                 sprite_pixel_queue.push_back(pixels.at(offset));
 
             else if (sprite_pixel_queue.at(offset).color_id == 0 ||
-                     sprite_pixel_queue.at(offset).index_in_oam > pixels.front().index_in_oam)
+                     sprite_pixel_queue.at(offset).index_in_oam >
+                         pixels.front().index_in_oam)
                 sprite_pixel_queue.at(offset) = pixels.at(offset);
         }
     }
@@ -334,7 +350,8 @@ PixelInfo PixelMapper::get_mixed_pixel() {
         return current_sprite_pixel;
     } else {
         bool oam_priority_bit = current_sprite_pixel.background_priority;
-        bool background_priority_bit = current_background_pixel.background_priority;
+        bool background_priority_bit =
+            current_background_pixel.background_priority;
 
         if (current_sprite_pixel.color_id == 0)
             return current_background_pixel;
@@ -342,7 +359,8 @@ PixelInfo PixelMapper::get_mixed_pixel() {
         if (current_background_pixel.color_id == 0)
             return current_sprite_pixel;
 
-        if (((lcd_reg & (1 << 0)) == 0) || (!oam_priority_bit && !background_priority_bit))
+        if (((lcd_reg & (1 << 0)) == 0) ||
+            (!oam_priority_bit && !background_priority_bit))
             return current_sprite_pixel;
 
         return current_background_pixel;
@@ -350,7 +368,8 @@ PixelInfo PixelMapper::get_mixed_pixel() {
 }
 
 void PixelMapper::check_and_load_pixels() {
-    while (!sprite_position_map.empty() && fetcher_x + 8 >= sprite_position_map.front().first.sprite_x) {
+    while (!sprite_position_map.empty() &&
+           fetcher_x + 8 >= sprite_position_map.front().first.sprite_x) {
 
         int sprite_position_end = sprite_position_map.front().first.sprite_x;
         int sprite_position_beg = sprite_position_end - 8;

@@ -7,19 +7,19 @@
 
 #include "PixelMapper.hpp"
 #include "SDL.h"
-#include <fstream>
 #include <algorithm>
+#include <fstream>
 
 class Bus;
 
 class GPU {
 
-public:
+  public:
     SDL_Texture *texture;
     SDL_Window *window;
     SDL_Renderer *renderer;
 
-private:
+  private:
     bool lcd_on;
     std::array<std::array<hex_codes, screen_width>, screen_height> pixels;
     char *formatted_pixels;
@@ -30,14 +30,14 @@ private:
 
     int cycles_accumulated;
 
-public:
+  public:
     explicit GPU(Bus *mmu);
 
     void tick(int cycles);
 
     ~GPU();
 
-private:
+  private:
     void check_and_get_registers();
 
     void init_screen();
@@ -59,4 +59,4 @@ private:
     void raise_interrupts();
 };
 
-#endif //GGBE_GPU_HPP
+#endif // GGBE_GPU_HPP

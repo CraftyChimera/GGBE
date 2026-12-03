@@ -16,12 +16,7 @@ static constexpr auto screen_height_with_pseudo_scan_lines = 154;
 static constexpr auto oam_duration_in_t_cycles = 80;
 static constexpr auto line_duration_in_t_cycles = 456;
 
-enum State {
-    H_BLANK = 0,
-    V_BLANK = 1,
-    OAM_SCAN = 2,
-    DRAW_PIXELS = 3
-};
+enum State { H_BLANK = 0, V_BLANK = 1, OAM_SCAN = 2, DRAW_PIXELS = 3 };
 
 struct PpuFlags {
     using bit = bool;
@@ -43,4 +38,4 @@ struct Sprite {
     PpuFlags flags;
 };
 
-#endif //GGBE_UTILITY_GPU_HPP
+#endif // GGBE_UTILITY_GPU_HPP

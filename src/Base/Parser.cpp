@@ -20,11 +20,11 @@ vector<byte> read_file(const std::string &path, bool is_boot) {
     auto buf = std::string(read_size, '\0');
     while (stream.read(&buf[0], read_size)) {
         std::string temp(buf, 0, stream.gcount());
-        for (auto x: temp)
+        for (auto x : temp)
             out.push_back(static_cast<uint8_t>(x));
     }
     std::string temp(buf, 0, stream.gcount());
-    for (auto x: temp)
+    for (auto x : temp)
         out.push_back(static_cast<uint8_t>(x));
     return out;
 }

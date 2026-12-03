@@ -10,7 +10,7 @@ FlagStatus add_flag_status_change(Flag bit, bool status) {
 
 vector<FlagStatus> batch_fill(std::array<bool, 4> statuses) {
     vector<FlagStatus> result;
-    //z,n,h,c order
+    // z,n,h,c order
     result.emplace_back(add_flag_status_change(Flag::z, statuses[0]));
     result.emplace_back(add_flag_status_change(Flag::n, statuses[1]));
     result.emplace_back(add_flag_status_change(Flag::h, statuses[2]));

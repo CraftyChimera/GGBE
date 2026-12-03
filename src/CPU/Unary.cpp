@@ -4,10 +4,11 @@
 
 #include "Cpu.hpp"
 
-CPU::unary_op_args::unary_op_args(Reg reg, byte value, bool carry) : location(reg), value(value), carry(carry) {}
+CPU::unary_op_args::unary_op_args(Reg reg, byte value, bool carry)
+    : location(reg), value(value), carry(carry) {}
 
-CPU::unary_op_args::unary_op_args(word address, byte value, bool carry) : location(address), value(value),
-                                                                          carry(carry) {}
+CPU::unary_op_args::unary_op_args(word address, byte value, bool carry)
+    : location(address), value(value), carry(carry) {}
 
 void CPU::unary_dispatch(int op_id, unary::addr_modes &addr_mode) {
     if (unary_check_and_deal_with_edge_cases(op_id, addr_mode))
@@ -18,7 +19,8 @@ void CPU::unary_dispatch(int op_id, unary::addr_modes &addr_mode) {
     unary_set_result(result, args);
 }
 
-CPU::unary_op_args CPU::get_unary_args(int op_id, unary::addr_modes &addr_mode) {
+CPU::unary_op_args CPU::get_unary_args(int op_id,
+                                       unary::addr_modes &addr_mode) {
     bool carry = get_carry();
     switch (op_id) {
         case unary::op::INC:
@@ -34,7 +36,6 @@ CPU::unary_op_args CPU::get_unary_args(int op_id, unary::addr_modes &addr_mode) 
         default:
             return CPU::get_unary_args_cb(addr_mode);
     }
-
 }
 
 CPU::unary_op_args CPU::get_unary_args_non_cb() {
@@ -72,7 +73,7 @@ CPU::unary_op_args CPU::get_unary_args_cb(unary::addr_modes &addr_mode) {
             Reg reg_index = static_cast<Reg>(fetched[1] & 0x7);
             return {reg_index, get(reg_index), carry};
         }
-        case unary::addr_modes::MEM : //INC [HL]
+        case unary::addr_modes::MEM: // INC [HL]
         {
             word address = get(DReg::hl);
             return {address, read(address), carry};
@@ -84,7 +85,8 @@ CPU::unary_op_args CPU::get_unary_args_cb(unary::addr_modes &addr_mode) {
     }
 }
 
-bool CPU::unary_check_and_deal_with_edge_cases(int op_id, unary::addr_modes &addr_mode) {
+bool CPU::unary_check_and_deal_with_edge_cases(int op_id,
+                                               unary::addr_modes &addr_mode) {
     if (addr_mode == unary::addr_modes::REG_16) {
         DI_r16(op_id);
         tick_components();
@@ -93,7 +95,8 @@ bool CPU::unary_check_and_deal_with_edge_cases(int op_id, unary::addr_modes &add
     return false;
 }
 
-void CPU::unary_set_result(FlagStatusResponseWrapper &result, unary_op_args &args) {
+void CPU::unary_set_result(FlagStatusResponseWrapper &result,
+                           unary_op_args &args) {
     auto new_flags = result.new_flag_status;
     set_flags(new_flags);
     auto value = result.result_byte;
@@ -112,12 +115,11 @@ void CPU::unary_set_result(FlagStatusResponseWrapper &result, unary_op_args &arg
     }
 }
 
-
 void CPU::DI_r16(int op_id) {
-    //INC BC - 0x03
-    //INC DE - 0x13
-    //INC HL - 0x23
-    //INC SP - 0x33
+    // INC BC - 0x03
+    // INC DE - 0x13
+    // INC HL - 0x23
+    // INC SP - 0x33
     int bitmask = (fetched[0] >> 4);
     DReg reg_index = static_cast<DReg>(2 * bitmask);
     word value = get(reg_index);
@@ -139,12 +141,7 @@ FlagStatusResponseWrapper CPU::INC(unary_op_args &arg) {
     bool n_bit = false;
     bool h_bit = (value & 0xF) == 0;
 
-    return {{
-                    {Flag::z, z_bit},
-                    {Flag::n, n_bit},
-                    {Flag::h, h_bit}
-            }, value};
-
+    return {{{Flag::z, z_bit}, {Flag::n, n_bit}, {Flag::h, h_bit}}, value};
 }
 
 FlagStatusResponseWrapper CPU::DEC(unary_op_args &arg) {
@@ -155,11 +152,7 @@ FlagStatusResponseWrapper CPU::DEC(unary_op_args &arg) {
     bool n_bit = true;
     bool h_bit = (value & 0xF) == 0xF;
 
-    return {{
-                    {Flag::z, z_bit},
-                    {Flag::n, n_bit},
-                    {Flag::h, h_bit}
-            }, value};
+    return {{{Flag::z, z_bit}, {Flag::n, n_bit}, {Flag::h, h_bit}}, value};
 }
 
 FlagStatusResponseWrapper CPU::SWAP(unary_op_args &arg) {
@@ -248,25 +241,29 @@ FlagStatusResponseWrapper CPU::SRA(unary_op_args &arg) {
 // special variant of RL/RR for register A
 FlagStatusResponseWrapper CPU::RLA(unary_op_args &arg) {
     auto temp_result = RL(arg);
-    temp_result.new_flag_status.emplace_back(add_flag_status_change(Flag::z, false));
+    temp_result.new_flag_status.emplace_back(
+        add_flag_status_change(Flag::z, false));
     return temp_result;
 }
 
 FlagStatusResponseWrapper CPU::RRA(unary_op_args &arg) {
     auto temp_result = RR(arg);
-    temp_result.new_flag_status.emplace_back(add_flag_status_change(Flag::z, false));
+    temp_result.new_flag_status.emplace_back(
+        add_flag_status_change(Flag::z, false));
     return temp_result;
 }
 
 // special variant of RLC/RRC for register A
 FlagStatusResponseWrapper CPU::RLCA(unary_op_args &arg) {
     auto temp_result = RLC(arg);
-    temp_result.new_flag_status.emplace_back(add_flag_status_change(Flag::z, false));
+    temp_result.new_flag_status.emplace_back(
+        add_flag_status_change(Flag::z, false));
     return temp_result;
 }
 
 FlagStatusResponseWrapper CPU::RRCA(unary_op_args &arg) {
     auto temp_result = RRC(arg);
-    temp_result.new_flag_status.emplace_back(add_flag_status_change(Flag::z, false));
+    temp_result.new_flag_status.emplace_back(
+        add_flag_status_change(Flag::z, false));
     return temp_result;
 }

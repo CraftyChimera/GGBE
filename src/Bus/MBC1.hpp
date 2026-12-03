@@ -15,7 +15,7 @@ class MBC1 : public MBC {
     byte ram_bank_number;
     byte zero_bank_number;
 
-public:
+  public:
     MBC1();
 
     byte read_from_rom(word address) override;
@@ -27,4 +27,4 @@ public:
     void write_to_ram(word address, byte value) override;
 };
 
-#endif //GGBE_MBC1_HPP
+#endif // GGBE_MBC1_HPP

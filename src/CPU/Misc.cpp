@@ -4,7 +4,8 @@
 
 #include "Cpu.hpp"
 
-void CPU::misc_dispatch(int op_id, [[maybe_unused]] misc::addr_modes &addr_mode) {
+void CPU::misc_dispatch(int op_id,
+                        [[maybe_unused]] misc::addr_modes &addr_mode) {
     switch (op_id) {
         case misc::op::CCF:
             CCF();
@@ -55,8 +56,12 @@ void CPU::DAA() {
             a_reg += 0x6;
         }
     } else {
-        if (c_flag) { a_reg -= 0x60; }
-        if (h_flag) { a_reg -= 0x6; }
+        if (c_flag) {
+            a_reg -= 0x60;
+        }
+        if (h_flag) {
+            a_reg -= 0x6;
+        }
     }
     a_reg &= 0xFF;
     new_flags.emplace_back(add_flag_status_change(Flag::z, (a_reg == 0)));
@@ -72,11 +77,9 @@ void CPU::CPL() {
     bool n_bit = true;
     bool h_bit = true;
 
-    auto new_flags = vector<FlagStatus>(
-            {
-                    add_flag_status_change(Flag::n, n_bit),
-                    add_flag_status_change(Flag::h, h_bit)
-            });
+    auto new_flags =
+        vector<FlagStatus>({add_flag_status_change(Flag::n, n_bit),
+                            add_flag_status_change(Flag::h, h_bit)});
     set_flags(new_flags);
 
     A = ~A;
@@ -88,12 +91,10 @@ void CPU::CCF() {
     bool h_bit = false;
     bool c_bit = !get_carry();
 
-    auto new_flags = vector<FlagStatus>(
-            {
-                    add_flag_status_change(Flag::n, n_bit),
-                    add_flag_status_change(Flag::h, h_bit),
-                    add_flag_status_change(Flag::c, c_bit)
-            });
+    auto new_flags =
+        vector<FlagStatus>({add_flag_status_change(Flag::n, n_bit),
+                            add_flag_status_change(Flag::h, h_bit),
+                            add_flag_status_change(Flag::c, c_bit)});
     set_flags(new_flags);
 }
 
@@ -103,12 +104,10 @@ void CPU::SCF() {
     bool h_bit = false;
     bool c_bit = true;
 
-    auto new_flags = vector<FlagStatus>(
-            {
-                    add_flag_status_change(Flag::n, n_bit),
-                    add_flag_status_change(Flag::h, h_bit),
-                    add_flag_status_change(Flag::c, c_bit)
-            });
+    auto new_flags =
+        vector<FlagStatus>({add_flag_status_change(Flag::n, n_bit),
+                            add_flag_status_change(Flag::h, h_bit),
+                            add_flag_status_change(Flag::c, c_bit)});
     set_flags(new_flags);
 }
 
@@ -120,12 +119,8 @@ void CPU::HALT() {
 
 void CPU::STOP() {}
 
-void CPU::DI() {
-    interrupt_buffer = -1;
-}
+void CPU::DI() { interrupt_buffer = -1; }
 
-void CPU::EI() {
-    interrupt_buffer = 2;
-}
+void CPU::EI() { interrupt_buffer = 2; }
 
 void CPU::NOP() {}
